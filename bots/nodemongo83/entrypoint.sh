@@ -157,6 +157,8 @@ detect_virt() {
 # ----------------------------
 # System Info
 # ----------------------------
+KERNEL=$(uname -r)
+VIRT=$(detect_virt)
 export GLIBC_TUNABLES="${GLIBC_TUNABLES:-glibc.pthread.rseq=1}"
 clear
 line BLUE

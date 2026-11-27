@@ -157,6 +157,8 @@ detect_virt() {
 # ----------------------------
 # System Info
 # ----------------------------
+KERNEL=$(uname -r)
+VIRT=$(detect_virt)
 clear
 line BLUE
 msg RED "NodeJS & MongoDB Image by gOOvER - https://dsc.gg/goover"
