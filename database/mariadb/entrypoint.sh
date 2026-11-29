@@ -1,4 +1,10 @@
 #!/bin/bash
+# ------------------------------------------------
+# MariaDB Container Entrypoint
+# License: AGPLv3
+# Author: gOOvER (https://dsc.gg/goover)
+# Donate: https://donate.goover.dev
+# ------------------------------------------------
 
 # ----------------------------
 # Colors via tput (with fallback to basic ANSI)
@@ -9,6 +15,8 @@ if tput setaf 1 >/dev/null 2>&1; then
     YELLOW=$(tput setaf 3)
     BLUE=$(tput setaf 4)
     CYAN=$(tput setaf 6)
+    WHITE=$(tput setaf 7)
+    BOLD=$(tput bold)
     NC=$(tput sgr0)
 else
     RED='\033[0;31m'
@@ -16,47 +24,48 @@ else
     YELLOW='\033[1;33m'
     BLUE='\033[0;34m'
     CYAN='\033[0;36m'
+    WHITE='\033[1;37m'
+    BOLD='\033[1m'
     NC='\033[0m'
 fi
 
 # ----------------------------
-# Functions
+# Output Helpers (egg-install-script.sh style)
 # ----------------------------
-msg() {
-    local color="$1"
-    shift
-    local c
-    case "$color" in
-        RED) c="$RED";;
-        GREEN) c="$GREEN";;
-        YELLOW) c="$YELLOW";;
-        BLUE) c="$BLUE";;
-        CYAN) c="$CYAN";;
-        *) c="$NC";;
-    esac
-    printf "%b\n" "${c}$*${NC}"
+print_section() {
+    printf "\n%b\n" "${BLUE}┌─ ${CYAN}${BOLD}$*${NC}"
 }
 
-line() {
-    local color="${1:-BLUE}"
-    local term_width
-    term_width=$(tput cols 2>/dev/null || echo 70)
-    [ "$term_width" -gt 100 ] && term_width=100
-    [ "$term_width" -lt 40 ] && term_width=70
-    local sep
-    sep=$(printf '%*s' "$term_width" '' | tr ' ' '-')
-    local c
-    case "$color" in
-        RED) c="$RED";;
-        GREEN) c="$GREEN";;
-        YELLOW) c="$YELLOW";;
-        BLUE) c="$BLUE";;
-        CYAN) c="$CYAN";;
-        *) c="$NC";;
-    esac
-    printf "%b\n" "${c}${sep}${NC}"
+print_end() {
+    printf "%b\n" "${BLUE}└─${NC}"
 }
 
+print_step() {
+    printf "%b\n" "${BLUE}│${NC}  ${CYAN}→${NC} $*"
+}
+
+print_ok() {
+    printf "%b\n" "${BLUE}│${NC}  ${GREEN}✓${NC} $*"
+}
+
+print_warn() {
+    printf "%b\n" "${BLUE}│${NC}  ${YELLOW}⚠${NC} $*"
+}
+
+print_error() {
+    printf "%b\n" "${BLUE}│${NC}  ${RED}✗${NC} $*" >&2
+}
+
+print_kv() {
+    local key="$1"
+    local val="$2"
+    local val_color="${3:-$WHITE}"
+    printf "%b  %b %-18s %b%s%b\n" "${BLUE}│${NC}" "${GREEN}✓${NC}" "${key}:" "${val_color}" "${val}" "${NC}"
+}
+
+# ----------------------------
+# Helpers
+# ----------------------------
 detect_virt() {
     local vm=""
 
@@ -155,32 +164,36 @@ MARIADB_VER=$(if command -v mariadb >/dev/null 2>&1; then mariadb --version | he
 # Banner
 # ----------------------------
 clear 2>/dev/null || true
-line BLUE
-msg RED "MariaDB Image by gOOvER - https://dsc.gg/goover"
-msg RED "THIS IMAGE IS LICENSED UNDER AGPLv3"
-line BLUE
-msg YELLOW "Host System:"
-msg YELLOW "  • Kernel:             ${RED}$KERNEL"
-msg YELLOW "  • Virtualization:     ${RED}$VIRT"
-line BLUE
-msg YELLOW "Container System:"
-msg YELLOW "  • Linux Distribution: ${RED}$LINUX"
-msg YELLOW "  • Current timezone:   ${RED}$TIMEZONE"
-msg YELLOW "  • MariaDB Version:    ${RED}${MARIADB_VER}"
-line BLUE
+printf "\n"
+printf "%b\n" "${BLUE}╔════════════════════════════════════════════════════════════════╗${NC}"
+printf "%b%22s%b%s%b%22s%b\n" "${BLUE}║${NC}" "" "${YELLOW}${BOLD}" "MARIADB SERVER IMAGE" "${NC}" "" "${BLUE}║${NC}"
+printf "%b%11s%b%s%b%11s%b\n" "${BLUE}║${NC}" "" "${WHITE}" "by gOOvER | https://dsc.gg/goover | AGPLv3" "${NC}" "" "${BLUE}║${NC}"
+printf "%b\n" "${BLUE}╚════════════════════════════════════════════════════════════════╝${NC}"
+
+print_section "Host System"
+print_kv "Kernel" "$KERNEL"
+if [ "$VIRT" = "Bare Metal" ]; then
+    print_kv "Virtualization" "$VIRT" "$GREEN"
+else
+    print_kv "Virtualization" "$VIRT" "$YELLOW"
+fi
+print_end
+
+print_section "Container System"
+print_kv "Distribution" "$LINUX"
+print_kv "Timezone" "$TIMEZONE"
+print_kv "MariaDB" "$MARIADB_VER" "$CYAN"
+print_end
 
 # ----------------------------
 # Environment
 # ----------------------------
 cd /home/container || exit 1
 
-# Wait for the container to fully initialize
 sleep 1
 
-# Default the TZ environment variable to UTC
 export TZ="${TZ:-UTC}"
 
-# Set environment variable that holds the Internal Docker IP
 INTERNAL_IP=$(ip route get 1 2>/dev/null | awk '{print $(NF-2);exit}' || echo "127.0.0.1")
 export INTERNAL_IP
 
@@ -218,13 +231,18 @@ if [[ "${MODIFIED_STARTUP}" =~ (^|[[:space:]/])(mariadbd|mysqld)([[:space:]]|$) 
 
     # 1. First-Time Initialization
     if [ ! -d "${DATADIR}/mysql" ]; then
-        line BLUE
-        msg YELLOW "No MariaDB data directory found — initializing MariaDB ${CURRENT_VER}..."
-        line BLUE
+        print_section "MariaDB Initialization (${CURRENT_VER})"
+        print_step "Creating MariaDB system tables in ${DATADIR}..."
 
         INSTALL_ARGS=(--datadir="${DATADIR}" --auth-root-authentication-method=normal)
         [ -f "${CNF}" ] && INSTALL_ARGS=(--defaults-file="${CNF}" "${INSTALL_ARGS[@]}")
-        "${MARIADB_INSTALL}" "${INSTALL_ARGS[@]}"
+        if "${MARIADB_INSTALL}" "${INSTALL_ARGS[@]}" >/home/container/log/mariadb/init.log 2>&1; then
+            print_ok "System tables initialized"
+        else
+            print_error "mariadb-install-db failed (see /home/container/log/mariadb/init.log)"
+            print_end
+            exit 1
+        fi
 
         ROOT_PASS="${MYSQL_ROOT_PASSWORD}"
         USER_PASS="${MYSQL_PASSWORD}"
@@ -267,7 +285,7 @@ SQL
 CREATE DATABASE IF NOT EXISTS \`${MYSQL_DATABASE}\` CHARACTER SET ${CHARACTER_SET:-utf8mb4} COLLATE ${COLLATION:-utf8mb4_unicode_ci};
 SQL
             else
-                msg RED "Warning: MYSQL_DATABASE '${MYSQL_DATABASE}' contains invalid characters (allowed: a-zA-Z0-9_). Skipping."
+                print_warn "MYSQL_DATABASE '${MYSQL_DATABASE}' contains invalid characters (allowed: a-zA-Z0-9_). Skipping."
             fi
         fi
 
@@ -288,16 +306,16 @@ GRANT ALL PRIVILEGES ON *.* TO '${MYSQL_USER}'@'${USER_HOST_ESC}';
 SQL
                 fi
             else
-                msg RED "Warning: MYSQL_USER '${MYSQL_USER}' contains invalid characters (allowed: a-zA-Z0-9_). Skipping."
+                print_warn "MYSQL_USER '${MYSQL_USER}' contains invalid characters (allowed: a-zA-Z0-9_). Skipping."
             fi
         fi
 
         echo "FLUSH PRIVILEGES;" >> "${INIT_SQL}"
 
-        msg YELLOW "Applying initial users, permissions, and database..."
+        print_step "Applying initial users, permissions, and database..."
         TEMP_ARGS=(--skip-networking --socket="${SOCK}" --pid-file="${PIDFILE}" --init-file="${INIT_SQL}")
         [ -f "${CNF}" ] && TEMP_ARGS=(--defaults-file="${CNF}" "${TEMP_ARGS[@]}")
-        "${MARIADBD}" "${TEMP_ARGS[@]}" >/home/container/log/mariadb/init.log 2>&1 &
+        "${MARIADBD}" "${TEMP_ARGS[@]}" >>/home/container/log/mariadb/init.log 2>&1 &
         TEMP_PID=$!
 
         for _ in $(seq 1 30); do
@@ -326,12 +344,11 @@ USER_HOST=${USER_HOST:-%}
 CREDS
         chmod 600 "${CRED_FILE}"
 
-        line GREEN
-        msg GREEN "MariaDB initialization complete!"
+        print_ok "Initial users, permissions, and database applied"
         if [ "${GENERATED_ANY}" = "1" ]; then
-            msg YELLOW "Auto-generated credentials saved to /home/container/.credentials (chmod 600)."
+            print_warn "Auto-generated credentials saved to /home/container/.credentials (chmod 600)"
         fi
-        line GREEN
+        print_end
     fi
 
     # 2. Automatic mariadb-upgrade on Version Change
@@ -339,9 +356,8 @@ CREDS
         LAST_VER=""
         [ -f "${VER_FILE}" ] && LAST_VER=$(cat "${VER_FILE}")
         if [ -n "${CURRENT_VER}" ] && [ "${CURRENT_VER}" != "unknown" ] && [ "${LAST_VER}" != "${CURRENT_VER}" ]; then
-            line BLUE
-            msg YELLOW "MariaDB version change detected (${LAST_VER:-none} -> ${CURRENT_VER}) — running mariadb-upgrade..."
-            line BLUE
+            print_section "MariaDB Version Upgrade (${LAST_VER:-none} -> ${CURRENT_VER})"
+            print_step "Starting temporary instance for mariadb-upgrade..."
 
             UPG_ARGS=(--skip-networking --skip-grant-tables --socket="${SOCK}" --pid-file="${PIDFILE}")
             [ -f "${CNF}" ] && UPG_ARGS=(--defaults-file="${CNF}" "${UPG_ARGS[@]}")
@@ -355,13 +371,18 @@ CREDS
                 sleep 1
             done
 
-            "${MARIADB_UPGRADE}" --socket="${SOCK}" --force || msg YELLOW "mariadb-upgrade finished with warnings (check logs)."
+            print_step "Running mariadb-upgrade..."
+            if "${MARIADB_UPGRADE}" --socket="${SOCK}" --force >>/home/container/log/mariadb/upgrade.log 2>&1; then
+                print_ok "mariadb-upgrade completed cleanly"
+            else
+                print_warn "mariadb-upgrade finished with warnings (see /home/container/log/mariadb/upgrade.log)"
+            fi
             "${MARIADB_ADMIN}" --socket="${SOCK}" shutdown >/dev/null 2>&1 || kill -TERM "${UPG_PID}" 2>/dev/null || true
             wait "${UPG_PID}" 2>/dev/null || true
             rm -f "${SOCK}" "${PIDFILE}"
 
             echo "${CURRENT_VER}" > "${VER_FILE}"
-            msg GREEN "MariaDB upgrade to ${CURRENT_VER} completed."
+            print_end
         fi
     fi
 
@@ -382,19 +403,24 @@ CREDS
         MODIFIED_STARTUP="${MODIFIED_STARTUP} --innodb-buffer-pool-size=${BUFFER_POOL}"
     fi
 
-    line BLUE
-    msg CYAN "Starting MariaDB ${CURRENT_VER} on ${BIND_ADDRESS:-0.0.0.0}:${SERVER_PORT:-3306}"
-    msg CYAN "InnoDB Buffer Pool: ${BUFFER_POOL} | Max Connections: ${MAX_CONNECTIONS:-150}"
-    line BLUE
-    msg CYAN ":/home/container$ ${MODIFIED_STARTUP}"
+    print_section "MariaDB Server Startup"
+    print_kv "Listen Address" "${BIND_ADDRESS:-0.0.0.0}:${SERVER_PORT:-3306}" "$CYAN"
+    print_kv "InnoDB Buffer" "${BUFFER_POOL}" "$WHITE"
+    print_kv "Max Connections" "${MAX_CONNECTIONS:-150}" "$WHITE"
+    print_step ":/home/container$ ${MODIFIED_STARTUP}"
+    print_end
+    printf "\n"
 
     # 4. Graceful Shutdown Wrapper (translate Pelican SIGINT/^C -> SIGTERM for mariadbd)
     SERVER_PID=""
     graceful_shutdown() {
         if [ -n "${SERVER_PID}" ] && kill -0 "${SERVER_PID}" 2>/dev/null; then
-            msg YELLOW "Stop signal received — shutting down MariaDB gracefully..."
+            print_section "MariaDB Shutdown"
+            print_step "Stop signal received — shutting down MariaDB gracefully..."
             kill -TERM "${SERVER_PID}" 2>/dev/null || true
             wait "${SERVER_PID}" 2>/dev/null || true
+            print_ok "MariaDB stopped cleanly"
+            print_end
         fi
     }
     trap graceful_shutdown SIGINT SIGTERM
@@ -408,7 +434,10 @@ fi
 # ----------------------------
 # Generic Startup Fallback
 # ----------------------------
-msg CYAN ":/home/container$ ${MODIFIED_STARTUP}"
+print_section "Container Startup"
+print_step ":/home/container$ ${MODIFIED_STARTUP}"
+print_end
+printf "\n"
 
 if command -v bash >/dev/null 2>&1; then
     exec bash -c "${MODIFIED_STARTUP}"
