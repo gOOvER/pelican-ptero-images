@@ -1,4 +1,4 @@
-ARG         MARIADB_VERSION=11.4
+ARG         MARIADB_VERSION=11.8
 FROM        --platform=$TARGETOS/$TARGETARCH mariadb:${MARIADB_VERSION}
 
 LABEL       org.opencontainers.image.authors="info@goover.de"
@@ -6,13 +6,17 @@ LABEL       org.opencontainers.image.source="https://github.com/gOOvER/pelican-p
 LABEL       org.opencontainers.image.licenses=AGPL-3.0-or-later
 LABEL       org.opencontainers.image.description="Docker image for Pelican Hosting Panel and Pterodactyl"
 
-ENV         DEBIAN_FRONTEND=noninteractive
+ARG         DEBIAN_FRONTEND=noninteractive
 
 RUN         apt-get update \
             && apt-get upgrade -y \
             && apt-get install -y --no-install-recommends \
-                nala \
+                ca-certificates \
+                iproute2 \
                 netcat-openbsd \
+                procps \
+                tini \
+                tzdata \
             && apt-get clean \
             && rm -rf /var/lib/apt/lists/* /tmp/* /var/tmp/*
 
@@ -22,5 +26,8 @@ USER        container
 ENV         USER=container HOME=/home/container
 WORKDIR     /home/container
 
-COPY        ./entrypoint.sh /entrypoint.sh
-CMD         ["/bin/bash", "/entrypoint.sh"]
+COPY        --chown=container:container ./entrypoint.sh /entrypoint.sh
+RUN         chmod +x /entrypoint.sh
+
+ENTRYPOINT  ["/usr/bin/tini", "-g", "--"]
+CMD         ["/entrypoint.sh"]

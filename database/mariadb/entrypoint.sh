@@ -142,7 +142,7 @@ MARIADB_VER=$(if command -v mariadb >/dev/null 2>&1; then mariadb --version | he
 # ----------------------------
 # Banner
 # ----------------------------
-clear
+clear 2>/dev/null || true
 line BLUE
 msg RED "MariaDB Image by gOOvER - https://dsc.gg/goover"
 msg RED "THIS IMAGE IS LICENSED UNDER AGPLv3"
@@ -175,7 +175,7 @@ export INTERNAL_IP
 # ----------------------------
 # Startup
 # ----------------------------
-MODIFIED_STARTUP=$(echo -e "${STARTUP}" | sed -e 's/{{/${/g' -e 's/}}/}/g')
+MODIFIED_STARTUP=$(printf '%s\n' "${STARTUP}" | sed -e 's/{{/${/g' -e 's/}}/}/g')
 
 msg CYAN ":/home/container$ ${MODIFIED_STARTUP}"
 
