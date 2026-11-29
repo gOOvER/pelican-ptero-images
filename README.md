@@ -340,10 +340,8 @@ periodically to ensure dependencies are always up-to-date.
 | mariadb:latest | `ghcr.io/goover/mariadb:latest` | ✅ | ✅ |
 | mariadb:lts | `ghcr.io/goover/mariadb:lts` | ✅ | ✅ |
 | mariadb:10 | `ghcr.io/goover/mariadb:10` | ✅ | ✅ |
-| mariadb:10.11 | `ghcr.io/goover/mariadb:10.11` | ✅ | ✅ |
 | mariadb:11 | `ghcr.io/goover/mariadb:11` | ✅ | ✅ |
 | mariadb:11.4 | `ghcr.io/goover/mariadb:11.4` | ✅ | ✅ |
-| mariadb:11.8 | `ghcr.io/goover/mariadb:11.8` | ✅ | ✅ |
 | mariadb:12 | `ghcr.io/goover/mariadb:12` | ✅ | ✅ |
 | mariadb:13 | `ghcr.io/goover/mariadb:13` | ✅ | ✅ |
 
