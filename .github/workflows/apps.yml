@@ -9,6 +9,7 @@ on:
       - main
     paths:
       - apps/**
+      - .github/workflows/apps.yml
 
 permissions:
   contents: read
@@ -26,6 +27,8 @@ jobs:
       fail-fast: false
       matrix:
         oses:
+          - forgejo
+          - github-runner
           - uptimekuma
         platform:
           - linux/amd64
@@ -72,6 +75,8 @@ jobs:
       fail-fast: false
       matrix:
         oses:
+          - forgejo
+          - github-runner
           - uptimekuma
 
     steps:
