@@ -210,15 +210,19 @@ RB_CONFIG_FILE=$(python3 /usr/local/bin/configure_riftbreaker.py "${SERVER_DIR}"
 export RB_CONFIG_FILE
 print_ok "Active config: ${WHITE}${SERVER_DIR}/${RB_CONFIG_FILE}${NC}"
 
-# Initialize Wine prefix strictly inside /home/container/.wine
+# Sync pre-built Wine 64-bit prefix (vcrun2022 + d3dcompiler_47) strictly inside /home/container/.wine
 if [[ ! -f "${WINEPREFIX}/system.reg" ]]; then
-    print_step "Initializing Wine 64-bit prefix in ${WINEPREFIX}..."
-    mkdir -p "${WINEPREFIX}"
-    xvfb-run -a sh -c 'wineboot --init && wineserver -w' >/dev/null 2>&1
-    print_ok "Wine prefix initialized"
+    print_step "Syncing pre-built Wine prefix (vcrun2022 + d3dcompiler_47) into ${WINEPREFIX}..."
+    cp -a /opt/riftbreaker/prefix-template "${WINEPREFIX}"
+    print_ok "Wine prefix ready in ${WINEPREFIX}"
 else
     print_ok "Using existing Wine prefix in ${WINEPREFIX}"
 fi
+
+WINEPATH=$(winepath -w "${SERVER_DIR}" 2>/dev/null || echo 'Z:\home\container\server')
+export WINEPATH
+export SteamAppId=780310
+print_ok "WINEPATH:     ${WHITE}${WINEPATH}${NC}"
 echo "${BLUE}└─${NC}"
 echo ""
 

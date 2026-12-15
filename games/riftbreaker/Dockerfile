@@ -31,6 +31,9 @@ RUN dpkg --add-architecture i386 && \
         https://dl.winehq.org/wine-builds/debian/dists/trixie/winehq-trixie.sources && \
     apt-get update && \
     apt-get install -y --no-install-recommends winehq-staging && \
+    curl -fsSL -o /usr/local/bin/winetricks \
+        https://raw.githubusercontent.com/Winetricks/winetricks/master/src/winetricks && \
+    chmod 755 /usr/local/bin/winetricks && \
     apt-get clean && \
     rm -rf /var/lib/apt/lists/* /tmp/* /var/tmp/*
 
@@ -40,14 +43,22 @@ ENV LANG=en_US.UTF-8 \
     LANGUAGE=en_US:en \
     LC_ALL=en_US.UTF-8
 
-# Create non-root container user (strictly /home/container at runtime)
-RUN useradd -m -d /home/container -s /bin/bash container
+# Create non-root container user and pre-build read-only Wine prefix template (vcrun2022 + d3dcompiler_47)
+RUN useradd -m -d /home/container -s /bin/bash container && \
+    mkdir -p /opt/riftbreaker/prefix-template && \
+    chown -R container:container /opt/riftbreaker
 USER container
 ENV USER=container \
     HOME=/home/container \
-    WINEPREFIX=/home/container/.wine \
     WINEARCH=win64 \
     WINEDEBUG=-all
+
+# Pre-build 64-bit Wine prefix template; synced into /home/container/.wine at runtime (nothing written outside HOME)
+RUN WINEPREFIX=/opt/riftbreaker/prefix-template xvfb-run -a sh -c \
+        'WINEDLLOVERRIDES="mscoree,mshtml=" wineboot --init && wineserver -w && winetricks -q --unattended vcrun2022 d3dcompiler_47 && wineserver -w' && \
+    rm -rf /home/container/.cache
+
+ENV WINEPREFIX=/home/container/.wine
 WORKDIR /home/container
 
 STOPSIGNAL SIGINT
