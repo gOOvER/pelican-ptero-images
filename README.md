@@ -483,6 +483,7 @@ periodically to ensure dependencies are always up-to-date.
 | games:thefront | `ghcr.io/goover/games:thefront` | ✅ | ❌ | The Front Server |
 | games:wurm | `ghcr.io/goover/games:wurm` | ✅ | ❌ | Wurm Unlimited |
 | games:hytale | `ghcr.io/goover/games:hytale` | ✅ | ❌ | Hytale Server |
+| games:rust | `ghcr.io/goover/games:rust` | ✅ | ❌ | Rust Server |
 
 ---
 
