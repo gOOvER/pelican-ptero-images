@@ -27,7 +27,6 @@ jobs:
       fail-fast: false
       matrix:
         oses:
-          - forgejo
           - github-runner
           - uptimekuma
         platform:
@@ -75,7 +74,6 @@ jobs:
       fail-fast: false
       matrix:
         oses:
-          - forgejo
           - github-runner
           - uptimekuma
 
