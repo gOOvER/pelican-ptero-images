@@ -35,6 +35,9 @@ jobs:
           - game: arma3
             platform: linux/amd64
             runner: ubuntu-latest
+          - game: dirttown
+            platform: linux/amd64
+            runner: ubuntu-latest
           - game: interstellarrift
             platform: linux/amd64
             runner: ubuntu-latest
@@ -42,6 +45,12 @@ jobs:
             platform: linux/amd64
             runner: ubuntu-latest
           - game: quakeliveqlx
+            platform: linux/amd64
+            runner: ubuntu-latest
+          - game: riftbreaker
+            platform: linux/amd64
+            runner: ubuntu-latest
+          - game: rust
             platform: linux/amd64
             runner: ubuntu-latest
           - game: screeps
