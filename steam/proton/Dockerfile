@@ -161,7 +161,8 @@ RUN set -eux; cd /tmp; \
     RCON_LATEST=$(curl -sSf https://api.github.com/repos/gorcon/rcon-cli/releases/latest 2>&1 | jq -r '.assets[] | select(.name | contains("amd64_linux")) | .browser_download_url' | head -n1) || true; \
     if [ -n "$RCON_LATEST" ]; then \
         curl -sSL "$RCON_LATEST" -o rcon.tar.gz && tar -xzf rcon.tar.gz && \
-        mv rcon-*-amd64_linux/rcon /usr/local/bin/ 2>/dev/null && chmod +x /usr/local/bin/rcon || true; \
+        mv rcon-*-amd64_linux/rcon /usr/local/bin/ 2>/dev/null && chmod +x /usr/local/bin/rcon && \
+        ln -sf /usr/local/bin/rcon /usr/local/bin/rcon-cli || true; \
     fi; \
     rm -rf /tmp/*
 

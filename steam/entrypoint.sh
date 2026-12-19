@@ -873,8 +873,12 @@ trap - ERR
 # STARTUP is set by the panel (trusted source), not directly by end-users.
 # Process substitution (> >(...)) is used instead of a pipe so that $! captures
 # the actual server PID rather than tee's PID.
-eval "$MODIFIED_STARTUP" > >(tee -a "$SERVER_LOG") 2>&1 &
+# Duplicate stdin to fd 3 before backgrounding so panel console input reaches the
+# startup command (non-interactive bash otherwise redirects `&` jobs' stdin to /dev/null).
+exec 3<&0
+{ exec 3<&-; eval "$MODIFIED_STARTUP"; } <&3 > >(tee -a "$SERVER_LOG") 2>&1 &
 SERVER_PID=$!
+exec 3<&-
 
 # Forward stop signals directly to the server process for clean shutdown/saving
 trap 'kill -INT "$SERVER_PID" 2>/dev/null || true' SIGINT
