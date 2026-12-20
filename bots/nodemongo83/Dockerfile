@@ -77,7 +77,7 @@ ENV LANG=en_US.UTF-8 \
     # Workaround for MongoDB 8.x incompatibility with Linux kernel 6.19+
     # https://jira.mongodb.org/browse/SERVER-121912
     # Disables TCMalloc's RSEQ path by enabling glibc's RSEQ, preventing crashes/startup failure
-    GLIBC_TUNABLES=glibc.pthread.rseq=1
+    GLIBC_TUNABLES=glibc.pthread.rseq=0
 
 # Create user
 RUN useradd -m -d /home/container -s /bin/bash container

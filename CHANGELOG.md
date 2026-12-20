@@ -1,0 +1,21 @@
+# Changelog
+
+All notable changes to this project will be documented in this file.
+
+The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
+and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
+
+## [Unreleased]
+
+### Fixed
+- **MongoDB images** (`database/mongodb`, `bots/nodemongo`, `bots/nodemongo8`, `bots/nodemongo83`, `bots/nodemongotest`): Set `GLIBC_TUNABLES=glibc.pthread.rseq=0` (was `1`) so glibc rseq is disabled and does not conflict with MongoDB's `tcmalloc`.
+- **PostgreSQL image** (`database/postgres`): Re-declared `ARG POSTGRES_VERSION=16` after `FROM` so `postgresql-${POSTGRES_VERSION}-postgis-3` resolves properly, and removed the broken `postgresql-17-postgis-3` fallback.
+- **`rcon-cli` installations** (`games/aloft`, `games/quakeliveqlx`, `steamcmd/debian`, `steamcmd/mono`): Chained installation commands with `&&` instead of `;` so download/extract failures properly fail the Docker build while keeping the `v0.10.3` fallback on GitHub API rate limits.
+- **SteamCMD & Steam entrypoints** (`steamcmd/entrypoint.sh`, `steam/entrypoint.sh`):
+  - Exported `STEAM_USER`, `STEAM_PASS`, and `STEAM_AUTH` so `exec bash -c "$MODIFIED_STARTUP"` inherits the `anonymous` fallback.
+  - Only appended non-empty `STEAM_PASS` and `STEAM_AUTH` arguments to `sc_args`.
+  - Switched `INSTALL_FLAGS` splitting to `IFS=$' \t\n' read -r -d '' -a extra_flags` to handle tabs and multi-line flags cleanly.
+- **`.NET` workflow** (`.github/workflows/dev-dotnet.yml`): Enabled `no-cache: ${{ github.event_name == 'schedule' }}` so weekly scheduled builds always pull fresh .NET SDK patches, and quoted `"$GITHUB_OUTPUT"`.
+
+### Security
+- **SteamCMD entrypoint** (`steamcmd/entrypoint.sh`): Enforced `chmod 700 "$XDG_RUNTIME_DIR"` after creating the runtime directory.

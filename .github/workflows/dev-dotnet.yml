@@ -54,7 +54,7 @@ jobs:
 
       - name: Prepare platform tag
         id: prep
-        run: echo "platform_tag=$(echo '${{ matrix.platform }}' | tr '/' '-')" >> $GITHUB_OUTPUT
+        run: echo "platform_tag=$(echo '${{ matrix.platform }}' | tr '/' '-')" >> "$GITHUB_OUTPUT"
 
       - uses: docker/build-push-action@v7
         with:
@@ -65,6 +65,7 @@ jobs:
             BASE_IMAGE=debian:trixie-slim
           platforms: ${{ matrix.platform }}
           push: true
+          no-cache: ${{ github.event_name == 'schedule' }}
           network: host
           provenance: false
           tags: ghcr.io/goover/dotnet:${{ matrix.tag }}-${{ steps.prep.outputs.platform_tag }}

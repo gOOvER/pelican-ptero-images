@@ -2,6 +2,8 @@ ARG         POSTGRES_VERSION=16
 ARG         POSTGRES_BASE=postgres:${POSTGRES_VERSION}-trixie
 FROM        --platform=$TARGETOS/$TARGETARCH ${POSTGRES_BASE}
 
+ARG         POSTGRES_VERSION=16
+
 LABEL       org.opencontainers.image.authors="info@goover.de"
 LABEL       org.opencontainers.image.source="https://github.com/gOOvER/pelican-ptero-images"
 LABEL       org.opencontainers.image.licenses=AGPL-3.0-or-later
@@ -15,7 +17,7 @@ RUN         apt-get update \
                 nala \
                 netcat-openbsd \
                 iproute2 \
-            && (apt-get install -y --no-install-recommends postgresql-${POSTGRES_VERSION}-postgis-3 || apt-get install -y --no-install-recommends postgresql-17-postgis-3 || true) \
+            && (apt-get install -y --no-install-recommends "postgresql-${POSTGRES_VERSION}-postgis-3" || true) \
             && apt-get clean \
             && rm -rf /var/lib/apt/lists/* /tmp/* /var/tmp/*
 

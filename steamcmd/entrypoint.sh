@@ -151,6 +151,7 @@ internal_ip=$(ip route get 1 | awk '{print $(NF-2);exit}' 2>/dev/null || echo "1
 export INTERNAL_IP="$internal_ip"
 export XDG_RUNTIME_DIR="/home/container/.config/xdg"
 mkdir -p "$XDG_RUNTIME_DIR"
+chmod 700 "$XDG_RUNTIME_DIR" 2>/dev/null || true
 
 # ----------------------------
 # SteamCMD / DepotDownloader Update
@@ -192,6 +193,7 @@ fi
 : "${STEAM_USER:=anonymous}"
 : "${STEAM_PASS:=}"
 : "${STEAM_AUTH:=}"
+export STEAM_USER STEAM_PASS STEAM_AUTH
 : "${AUTO_UPDATE:=1}"
 
 if [ -f ./DepotDownloader ]; then
@@ -242,7 +244,13 @@ else
         if [ -z "${STEAM_APPID:-}" ]; then
             msg YELLOW "No STEAM_APPID or SRCDS_APPID specified - skipping update"
         else
-            sc_args=( +force_install_dir /home/container +login "$STEAM_USER" "$STEAM_PASS" "$STEAM_AUTH" )
+            sc_args=( +force_install_dir /home/container +login "$STEAM_USER" )
+            if [ -n "${STEAM_PASS:-}" ]; then
+                sc_args+=( "$STEAM_PASS" )
+            fi
+            if [ -n "${STEAM_AUTH:-}" ]; then
+                sc_args+=( "$STEAM_AUTH" )
+            fi
             if [ "${WINDOWS_INSTALL:-0}" = "1" ]; then
                 sc_args+=( +@sSteamCmdForcePlatformType windows )
             fi
@@ -257,7 +265,7 @@ else
                 sc_args+=( -betapassword "$STEAM_BETAPASS" )
             fi
             if [ -n "${INSTALL_FLAGS:-}" ]; then
-                IFS=' ' read -r -a extra_flags <<<"$INSTALL_FLAGS"
+                IFS=$' \t\n' read -r -d '' -a extra_flags < <(printf '%s\0' "$INSTALL_FLAGS") || true
                 sc_args+=( "${extra_flags[@]}" )
             fi
             # Respect VALIDATE flag

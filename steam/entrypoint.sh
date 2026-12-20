@@ -557,7 +557,13 @@ if [ "${AUTO_UPDATE:-}" = "1" ]; then
             exit 1
         else
             # Build steamcmd arguments safely
-            sc_args=( +force_install_dir /home/container +login "$STEAM_USER" "${STEAM_PASS:-}" "${STEAM_AUTH:-}" )
+            sc_args=( +force_install_dir /home/container +login "$STEAM_USER" )
+            if [ -n "${STEAM_PASS:-}" ]; then
+                sc_args+=( "$STEAM_PASS" )
+            fi
+            if [ -n "${STEAM_AUTH:-}" ]; then
+                sc_args+=( "$STEAM_AUTH" )
+            fi
             if [ "${WINDOWS_INSTALL:-0}" = "1" ]; then
                 sc_args+=( +@sSteamCmdForcePlatformType windows )
             fi
@@ -571,10 +577,9 @@ if [ "${AUTO_UPDATE:-}" = "1" ]; then
             if [ -n "${STEAM_BETAPASS:-}" ]; then
                 sc_args+=( -betapassword "$STEAM_BETAPASS" )
             fi
-            # Split INSTALL_FLAGS into array if set (simple whitespace split)
+            # Split INSTALL_FLAGS into array if set (whitespace split including tabs/newlines)
             if [ -n "${INSTALL_FLAGS:-}" ]; then
-                # shellcheck disable=SC2206
-                IFS=' ' read -r -a extra_flags <<<"$INSTALL_FLAGS"
+                IFS=$' \t\n' read -r -d '' -a extra_flags < <(printf '%s\0' "$INSTALL_FLAGS") || true
                 sc_args+=( "${extra_flags[@]}" )
             fi
             if [ "${VALIDATE:-0}" = "1" ]; then
