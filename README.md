@@ -478,6 +478,8 @@ periodically to ensure dependencies are always up-to-date.
 | games:mtsa | `ghcr.io/goover/games:mtsa` | ✅ | ❌ | MTA:SA Server |
 | games:pathoftitans | `ghcr.io/goover/games:pathoftitans` | ✅ | ❌ | Path of Titans |
 | games:quakeliveqlx | `ghcr.io/goover/games:quakeliveqlx` | ✅ | ❌ | Quake Live QLX |
+| games:riftbreaker | `ghcr.io/goover/games:riftbreaker` | ✅ | ❌ | The Riftbreaker Dedicated Server |
+| games:rust | `ghcr.io/goover/games:rust` | ✅ | ❌ | Rust Dedicated Server (Debian 13 / .NET 11) |
 | games:screeps | `ghcr.io/goover/games:screeps` | ✅ | ✅ | Screeps Server |
 | games:staxel | `ghcr.io/goover/games:staxel` | ✅ | ❌ | Staxel Server |
 | games:thefront | `ghcr.io/goover/games:thefront` | ✅ | ❌ | The Front Server |
