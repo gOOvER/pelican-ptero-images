@@ -84,8 +84,8 @@ RUN dpkg --add-architecture i386 && \
 
 # Install rcon-cli
 RUN cd /tmp/ && \
-    RCON_VERSION="0.10.3" && \
-    curl -sSL https://github.com/gorcon/rcon-cli/releases/download/v${RCON_VERSION}/rcon-${RCON_VERSION}-amd64_linux.tar.gz -o rcon.tar.gz && \
+    RCON_VERSION="1.0.0" && \
+    curl --fail -sSL https://github.com/goover-dev/rcon-cli/releases/download/v${RCON_VERSION}/rcon-${RCON_VERSION}-amd64_linux.tar.gz -o rcon.tar.gz && \
     tar xz -f rcon.tar.gz && \
     mv rcon-${RCON_VERSION}-amd64_linux/rcon /usr/local/bin/ && \
     chmod +x /usr/local/bin/rcon && \

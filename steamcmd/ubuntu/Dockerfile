@@ -98,12 +98,12 @@ ENV         DOTNET_ROOT=/usr/share/dotnet
 
 ## install rcon
 RUN         cd /tmp/ \
-            && curl -sSL https://github.com/gorcon/rcon-cli/releases/download/v0.10.3/rcon-0.10.3-amd64_linux.tar.gz -o rcon.tar.gz \
+            && curl --fail -sSL https://github.com/goover-dev/rcon-cli/releases/download/v1.0.0/rcon-1.0.0-amd64_linux.tar.gz -o rcon.tar.gz \
             && tar xzf rcon.tar.gz \
-            && mv rcon-0.10.3-amd64_linux/rcon /usr/local/bin/ \
+            && mv rcon-1.0.0-amd64_linux/rcon /usr/local/bin/ \
             && chmod +x /usr/local/bin/rcon \
             && ln -sf /usr/local/bin/rcon /usr/local/bin/rcon-cli \
-            && rm -rf /tmp/rcon.tar.gz /tmp/rcon-0.10.3-amd64_linux
+            && rm -rf /tmp/rcon.tar.gz /tmp/rcon-1.0.0-amd64_linux
 
 # Set the locale
 RUN         sed -i '/en_US.UTF-8/s/^# //g' /etc/locale.gen && \

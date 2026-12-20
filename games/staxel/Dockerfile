@@ -33,11 +33,12 @@ RUN     dbus-uuidgen --ensure
 
 ## install rcon
 RUN         cd /tmp/ \
-            && curl -sSL https://github.com/gorcon/rcon-cli/releases/download/v0.10.3/rcon-0.10.3-amd64_linux.tar.gz > rcon.tar.gz \
-            && tar xvf rcon.tar.gz \
-            && mv rcon-0.10.3-amd64_linux/rcon /usr/local/bin/ \
+            && curl --fail -sSL https://github.com/goover-dev/rcon-cli/releases/download/v1.0.0/rcon-1.0.0-amd64_linux.tar.gz -o rcon.tar.gz \
+            && tar xzf rcon.tar.gz \
+            && mv rcon-1.0.0-amd64_linux/rcon /usr/local/bin/ \
             && chmod +x /usr/local/bin/rcon \
-            && ln -sf /usr/local/bin/rcon /usr/local/bin/rcon-cli
+            && ln -sf /usr/local/bin/rcon /usr/local/bin/rcon-cli \
+            && rm -rf /tmp/rcon*
 
 ## Setup user and working directory
 RUN         useradd -m -d /home/container -s /bin/bash container

@@ -106,10 +106,10 @@ RUN curl -sSL https://dot.net/v1/dotnet-install.sh -o /tmp/dotnet-install.sh && 
 
 ## install rcon (download latest release from GitHub)
 RUN         cd /tmp && \
-            TAG=$(curl -sSL https://api.github.com/repos/gorcon/rcon-cli/releases/latest | jq -r ".tag_name // empty" || true) && \
-            TAG="${TAG:-v0.10.3}" && \
+            TAG=$(curl -sSL https://api.github.com/repos/goover-dev/rcon-cli/releases/latest | jq -r ".tag_name // empty" || true) && \
+            TAG="${TAG:-v1.0.0}" && \
             V=${TAG#v} && \
-            URL="https://github.com/gorcon/rcon-cli/releases/download/${TAG}/rcon-${V}-amd64_linux.tar.gz" && \
+            URL="https://github.com/goover-dev/rcon-cli/releases/download/${TAG}/rcon-${V}-amd64_linux.tar.gz" && \
             echo "Downloading rcon from ${URL}" && \
             curl --fail -sSL "$URL" -o rcon.tar.gz && \
             tar xzf rcon.tar.gz && \

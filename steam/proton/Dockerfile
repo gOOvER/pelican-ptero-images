@@ -158,12 +158,11 @@ RUN printf 'allowed_users=anybody\nneeds_root_rights=no\n' > /etc/X11/Xwrapper.c
 
 # RCON CLI installation (latest release) - uses jq for reliable parsing
 RUN set -eux; cd /tmp; \
-    RCON_LATEST=$(curl -sSf https://api.github.com/repos/gorcon/rcon-cli/releases/latest 2>&1 | jq -r '.assets[] | select(.name | contains("amd64_linux")) | .browser_download_url' | head -n1) || true; \
-    if [ -n "$RCON_LATEST" ]; then \
-        curl -sSL "$RCON_LATEST" -o rcon.tar.gz && tar -xzf rcon.tar.gz && \
-        mv rcon-*-amd64_linux/rcon /usr/local/bin/ 2>/dev/null && chmod +x /usr/local/bin/rcon && \
-        ln -sf /usr/local/bin/rcon /usr/local/bin/rcon-cli || true; \
-    fi; \
+    RCON_LATEST=$(curl -sSf https://api.github.com/repos/goover-dev/rcon-cli/releases/latest 2>&1 | jq -r '.assets[] | select(.name | contains("amd64_linux")) | .browser_download_url' | head -n1) || true; \
+    RCON_LATEST="${RCON_LATEST:-https://github.com/goover-dev/rcon-cli/releases/download/v1.0.0/rcon-1.0.0-amd64_linux.tar.gz}"; \
+    curl --fail -sSL "$RCON_LATEST" -o rcon.tar.gz && tar -xzf rcon.tar.gz && \
+    mv rcon-*-amd64_linux/rcon /usr/local/bin/ && chmod +x /usr/local/bin/rcon && \
+    ln -sf /usr/local/bin/rcon /usr/local/bin/rcon-cli; \
     rm -rf /tmp/*
 
 # Provide a simple system-wide `proton` wrapper that launches the installed

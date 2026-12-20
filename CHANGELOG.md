@@ -7,6 +7,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed
+- **`rcon-cli` fork migration (12 images)**: Switched all `rcon-cli` downloads from unmaintained `gorcon/rcon-cli` (`v0.10.3`) to [`goover-dev/rcon-cli`](https://github.com/goover-dev/rcon-cli) (`v1.0.0` pinned / fallback on GitHub API rate limits) with `curl --fail` and `/tmp/rcon*` cleanup (`custom/rustserverredirect`, `games/aloft`, `games/aloft-proton`, `games/quakeliveqlx`, `games/staxel`, `games/thefront`, `steam/proton`, `steam/proton-ubuntu`, `steamcmd/debian`, `steamcmd/mono`, `steamcmd/ubuntu`, `wine`).
+
 ### Fixed
 - **MongoDB images** (`database/mongodb`, `bots/nodemongo`, `bots/nodemongo8`, `bots/nodemongo83`, `bots/nodemongotest`): Set `GLIBC_TUNABLES=glibc.pthread.rseq=0` (was `1`) so glibc rseq is disabled and does not conflict with MongoDB's `tcmalloc`.
 - **PostgreSQL image** (`database/postgres`): Re-declared `ARG POSTGRES_VERSION=16` after `FROM` so `postgresql-${POSTGRES_VERSION}-postgis-3` resolves properly, and removed the broken `postgresql-17-postgis-3` fallback.
