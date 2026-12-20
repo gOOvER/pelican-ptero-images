@@ -17,6 +17,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   - Only appended non-empty `STEAM_PASS` and `STEAM_AUTH` arguments to `sc_args`.
   - Switched `INSTALL_FLAGS` splitting to `IFS=$' \t\n' read -r -d '' -a extra_flags` to handle tabs and multi-line flags cleanly.
 - **`.NET` workflow** (`.github/workflows/dev-dotnet.yml`): Enabled `no-cache: ${{ github.event_name == 'schedule' }}` so weekly scheduled builds always pull fresh .NET SDK patches, and quoted `"$GITHUB_OUTPUT"`.
+- **README auto-update workflow** (`.github/workflows/update-readme.yml`): Reused fixed branch `docs/readme-images` instead of per-run branches to prevent duplicate PRs, and added `games:dirttown` to `README.md`.
 
 ### Security
 - **SteamCMD entrypoint** (`steamcmd/entrypoint.sh`): Enforced `chmod 700 "$XDG_RUNTIME_DIR"` after creating the runtime directory.

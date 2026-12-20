@@ -474,6 +474,7 @@ periodically to ensure dependencies are always up-to-date.
 | games:aloft | `ghcr.io/goover/games:aloft` | ✅ | ❌ | Aloft Game Server |
 | games:aloft-proton | `ghcr.io/goover/games:aloft-proton` | ✅ | ❌ | Aloft with Proton |
 | games:arma3 | `ghcr.io/goover/games:arma3` | ✅ | ❌ | Arma 3 Server |
+| games:dirttown | `ghcr.io/goover/games:dirttown` | ✅ | ❌ | Dirt Town Dedicated Server |
 | games:interstellarrift | `ghcr.io/goover/games:interstellarrift` | ✅ | ❌ | Interstellar Rift |
 | games:mtsa | `ghcr.io/goover/games:mtsa` | ✅ | ❌ | MTA:SA Server |
 | games:pathoftitans | `ghcr.io/goover/games:pathoftitans` | ✅ | ❌ | Path of Titans |
