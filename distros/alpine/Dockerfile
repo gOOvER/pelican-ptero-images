@@ -2,6 +2,8 @@ ARG ALPINE_TAG=latest
 ARG ALPINE_BRANCH=latest-stable
 FROM        --platform=$BUILDPLATFORM alpine:${ALPINE_TAG}
 
+ARG         ALPINE_BRANCH=latest-stable
+
 LABEL       org.opencontainers.image.authors="Torsten Widmann - gOOvER - info@goover.de"
 LABEL       org.opencontainers.image.source="https://github.com/gOOvER/pelican-ptero-images"
 LABEL       org.opencontainers.image.description="Docker image for Pelican, Jexactyl & Pterodactyl"

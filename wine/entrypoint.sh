@@ -249,6 +249,7 @@ internal_ip=$(ip route get 1 | awk '{print $(NF-2);exit}' 2>/dev/null || echo "1
 export INTERNAL_IP="$internal_ip"
 export XDG_RUNTIME_DIR="/home/container/.config/xdg"
 mkdir -p "$XDG_RUNTIME_DIR"
+chmod 700 "$XDG_RUNTIME_DIR" 2>/dev/null || true
 # Ensure a sane default WINEPREFIX and export it so wine/winetricks use it
 export WINEPREFIX="${WINEPREFIX:-/home/container/.wine}"
 # Default to 64-bit Wine prefixes unless explicitly overridden
@@ -694,6 +695,7 @@ if [ "${AUTO_UPDATE:-}" = "1" ]; then
         : "${STEAM_USER:=anonymous}"  # Default anonymous user
         : "${STEAM_PASS:=}"
         : "${STEAM_AUTH:=}"
+        export STEAM_USER STEAM_PASS STEAM_AUTH
 
         msg YELLOW "Steam user: ${GREEN}$STEAM_USER${NC}"
 
@@ -732,10 +734,17 @@ if [ "${AUTO_UPDATE:-}" = "1" ]; then
         : "${STEAM_USER:=anonymous}"  # Default anonymous user
         : "${STEAM_PASS:=}"
         : "${STEAM_AUTH:=}"
+        export STEAM_USER STEAM_PASS STEAM_AUTH
 
         msg YELLOW "Steam user: ${GREEN}$STEAM_USER${NC}"
 
-        sc_args=( +force_install_dir /home/container +login "$STEAM_USER" "$STEAM_PASS" "$STEAM_AUTH" )
+        sc_args=( +force_install_dir /home/container +login "$STEAM_USER" )
+        if [ -n "${STEAM_PASS:-}" ]; then
+            sc_args+=( "$STEAM_PASS" )
+        fi
+        if [ -n "${STEAM_AUTH:-}" ]; then
+            sc_args+=( "$STEAM_AUTH" )
+        fi
         if [ "${WINDOWS_INSTALL:-0}" = "1" ]; then
             sc_args+=( +@sSteamCmdForcePlatformType windows )
         fi
@@ -750,7 +759,7 @@ if [ "${AUTO_UPDATE:-}" = "1" ]; then
             sc_args+=( -branchpassword "$STEAM_BETAPASS" )
         fi
         if [ -n "${INSTALL_FLAGS:-}" ]; then
-            IFS=' ' read -r -a extra_flags <<<"$INSTALL_FLAGS"
+            IFS=$' \t\n' read -r -d '' -a extra_flags < <(printf '%s\0' "$INSTALL_FLAGS") || true
             sc_args+=( "${extra_flags[@]}" )
         fi
         if [ "${VALIDATE:-0}" = "1" ]; then
