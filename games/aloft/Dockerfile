@@ -103,6 +103,7 @@ RUN         bash -lc 'set -euo pipefail; cd /tmp/; \
             tar xzf rcon.tar.gz; \
             mv rcon-${V}-amd64_linux/rcon /usr/local/bin/; \
             chmod +x /usr/local/bin/rcon; \
+            ln -sf /usr/local/bin/rcon /usr/local/bin/rcon-cli; \
             rm -rf /tmp/*'
 
 # Setup ENVs

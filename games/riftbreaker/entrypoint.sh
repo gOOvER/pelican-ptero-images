@@ -241,8 +241,12 @@ print_step "Command: ${WHITE}${MODIFIED_STARTUP}${NC}"
 echo "${BLUE}└─${NC}"
 echo ""
 
-bash -c "${MODIFIED_STARTUP}" &
+# Duplicate stdin to fd 3 before backgrounding so panel console input reaches the
+# startup command (non-interactive bash otherwise redirects `&` jobs' stdin to /dev/null).
+exec 3<&0
+{ exec 3<&-; bash -c "${MODIFIED_STARTUP}"; } <&3 &
 APP_PID=$!
+exec 3<&-
 
 set +e
 wait "${APP_PID}"

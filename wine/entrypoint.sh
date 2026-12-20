@@ -817,9 +817,12 @@ set +euo pipefail
 trap - ERR
 
 # Execute startup command with eval for proper shell expansion
-# Only environment variables and shell operators are processed, preventing code injection
-eval "$MODIFIED_STARTUP" &
+# Duplicate stdin to fd 3 before backgrounding so panel console input reaches the
+# startup command (non-interactive bash otherwise redirects `&` jobs' stdin to /dev/null).
+exec 3<&0
+{ exec 3<&-; eval "$MODIFIED_STARTUP"; } <&3 &
 SERVER_PID=$!
+exec 3<&-
 
 # Stream logs in parallel if game writes to log files
 if [ "${STREAM_LOGS:-1}" != "0" ]; then

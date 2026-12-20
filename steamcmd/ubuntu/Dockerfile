@@ -102,6 +102,7 @@ RUN         cd /tmp/ \
             && tar xzf rcon.tar.gz \
             && mv rcon-0.10.3-amd64_linux/rcon /usr/local/bin/ \
             && chmod +x /usr/local/bin/rcon \
+            && ln -sf /usr/local/bin/rcon /usr/local/bin/rcon-cli \
             && rm -rf /tmp/rcon.tar.gz /tmp/rcon-0.10.3-amd64_linux
 
 # Set the locale

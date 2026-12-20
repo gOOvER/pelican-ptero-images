@@ -20,6 +20,8 @@ RUN         cd /tmp/ \
             && curl -sSL https://github.com/gorcon/rcon-cli/releases/download/v0.10.3/rcon-0.10.3-amd64_linux.tar.gz > rcon.tar.gz \
             && tar xvf rcon.tar.gz \
             && mv rcon-0.10.3-amd64_linux/rcon /usr/local/bin/ \
+            && chmod +x /usr/local/bin/rcon \
+            && ln -sf /usr/local/bin/rcon /usr/local/bin/rcon-cli \
             && rm -rf /tmp/rcon*
 
 # Set the locale

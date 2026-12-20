@@ -89,6 +89,7 @@ RUN cd /tmp/ && \
     tar xz -f rcon.tar.gz && \
     mv rcon-${RCON_VERSION}-amd64_linux/rcon /usr/local/bin/ && \
     chmod +x /usr/local/bin/rcon && \
+    ln -sf /usr/local/bin/rcon /usr/local/bin/rcon-cli && \
     rm -rf /tmp/rcon*
 
 # Set environment variables for Wine, locale, and Xvfb
