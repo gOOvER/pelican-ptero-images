@@ -103,7 +103,7 @@ RUN curl -sSL https://dot.net/v1/dotnet-install.sh -o /tmp/dotnet-install.sh && 
 ## install rcon (download latest release from GitHub)
 RUN         cd /tmp/; \
             TAG=$(curl -sSL https://api.github.com/repos/gorcon/rcon-cli/releases/latest | jq -r ".tag_name // empty"); \
-            if [ -z "$TAG" ]; then echo "Failed to get rcon latest tag" >&2; exit 1; fi; \
+            TAG="${TAG:-v0.10.3}"; \
             V=${TAG#v}; \
             URL="https://github.com/gorcon/rcon-cli/releases/download/${TAG}/rcon-${V}-amd64_linux.tar.gz"; \
             echo "Downloading rcon from ${URL}"; \
