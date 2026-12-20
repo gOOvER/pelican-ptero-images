@@ -483,7 +483,6 @@ periodically to ensure dependencies are always up-to-date.
 | games:rust | `ghcr.io/goover/games:rust` | ✅ | ❌ | Rust Dedicated Server (Debian 13 / .NET 11) |
 | games:screeps | `ghcr.io/goover/games:screeps` | ✅ | ✅ | Screeps Server |
 | games:staxel | `ghcr.io/goover/games:staxel` | ✅ | ❌ | Staxel Server |
-| games:thefront | `ghcr.io/goover/games:thefront` | ✅ | ❌ | The Front Server |
 | games:wurm | `ghcr.io/goover/games:wurm` | ✅ | ❌ | Wurm Unlimited |
 | games:hytale | `ghcr.io/goover/games:hytale` | ✅ | ❌ | Hytale Server |
 

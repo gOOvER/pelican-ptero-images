@@ -7,6 +7,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Removed
+- **The Front image (`games/thefront`)**: Removed redundant custom game image and its `games.yml` matrix entry / `README.md` listing; the `The Front` Pelican egg now runs directly on `ghcr.io/goover/steamcmd:debian`.
+
 ### Changed
 - **`rcon-cli` fork migration (12 images)**: Switched all `rcon-cli` downloads from unmaintained `gorcon/rcon-cli` (`v0.10.3`) to [`goover-dev/rcon-cli`](https://github.com/goover-dev/rcon-cli) (`v1.0.0` pinned / fallback on GitHub API rate limits) with `curl --fail` and `/tmp/rcon*` cleanup (`custom/rustserverredirect`, `games/aloft`, `games/aloft-proton`, `games/quakeliveqlx`, `games/staxel`, `games/thefront`, `steam/proton`, `steam/proton-ubuntu`, `steamcmd/debian`, `steamcmd/mono`, `steamcmd/ubuntu`, `wine`).
 
